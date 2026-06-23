@@ -1,0 +1,33 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title project | Motion Canvas
+    link(rel="stylesheet" href="style.css")
+    
+    // External Libraries
+    //- JSZip for exporting ZIP of PNG frames
+    script(src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")
+    //- WebM Muxer for frame-by-frame high quality video export
+    script(src="https://cdn.jsdelivr.net/npm/webm-muxer@3.0.2/build/webm-muxer.uni.js")
+    
+    // App Scripts
+    script(src="ui.js")
+    script(src="webgl-renderer.js")
+    script(src="script.js")
+    
+    // Alpine.js
+    script(defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js")
+    
+    // Live Reloading Script
+    script.
+      const ws = new WebSocket(`ws://${location.host}`);
+      ws.onmessage = (event) => {
+        if (event.data === 'reload') {
+          console.log("Reloading page due to server change...");
+          location.reload();
+        }
+      };
+  body(x-data="beastApp" @keydown.space.prevent="togglePlayback")
+    block content

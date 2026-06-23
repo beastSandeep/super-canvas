@@ -1,0 +1,30 @@
+.navigation-rail
+  .rail-tab(
+    :class="{ 'active': propertiesOpen }"
+    title="Scene Inspector"
+    @click="propertiesOpen = !propertiesOpen"
+  )
+    svg(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5s1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5s1.5-.67 1.5-1.5S4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5s1.5-.68 1.5-1.5s-.68-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z")
+  
+  .rail-tab(
+    :class="{ 'active': settingsOpen }"
+    title="Video & Project Settings"
+    @click="settingsOpen = !settingsOpen"
+  )
+    svg(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z")
+  
+  div(style="flex: 1")
+  
+  .rail-tab.disabled(title="Docs")
+    svg(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z")
+  
+  .rail-tab(
+    :class="{ 'active': timelineOpen }"
+    title="Timeline Panel"
+    @click="timelineOpen = !timelineOpen"
+  )
+    svg(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M4 6.47L5.76 10H20v8H4V6.47M22 4h-4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4z")

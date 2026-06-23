@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>project | Motion Canvas</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="ui.js"></script>
+    <script src="script.js"></script>
+    <!-- Alpine.js -->
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+  </head>
+  <body x-data="beastApp" @keydown.space.prevent="togglePlayback">
+    <div id="app">
+      <!-- Navigation Rail -->
+      <div class="navigation-rail">
+        <div
+          class="rail-tab"
+          :class="{ 'active': activeSideTab === 'hierarchy' && sidebarOpen }"
+          title="Scene Graph"
+          @click="setSideTab('hierarchy')"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            style="rotate: 90deg; scale: 1 -1"
+          >
+            <path
+              d="M22,11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3H22z M7,9H4V5h3V9z M17,15h3v4h-3V15z M17,5h3v4h-3V5z"
+            ></path>
+          </svg>
+        </div>
+        <div
+          class="rail-tab"
+          :class="{ 'active': activeSideTab === 'settings' && sidebarOpen }"
+          title="Video Settings"
+          @click="setSideTab('settings')"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z"
+            ></path>
+          </svg>
+        </div>
+        <div class="rail-tab disabled" title="Thread Debugger">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M18,21l-0.01,0.01l0.01,-0l0,0.99l-12,0l0,-0.99l0.01,0l-0.01,-0.01l0,-4.99l0.01,0l-0.01,-0.01l4,-4l-4,-3.99l0.01,-0.01l-0.01,0l0,-6l12,0l0,6l-0.01,0l0.01,0.01l-4,3.99l4,4l-0.01,0.01l0.01,0l0,4.99Zm-10,-2l4,-4l4,4l0,-2.5l-4,-4l-4,4l0,2.5Zm1.5,1l5,0l-2.5,-2.5l-2.5,2.5Zm2.5,-8.5l4,-4l0,-3.5l-8,0l0,3.5l4,4Z"
+            ></path>
+          </svg>
+        </div>
+        <div class="rail-tab disabled" title="Console">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-4 4v3c0 .22-.03.47-.07.7l-.1.65-.37.65c-.72 1.24-2.04 2-3.46 2s-2.74-.77-3.46-2l-.37-.64-.1-.65C8.03 15.48 8 15.23 8 15v-4c0-.23.03-.48.07-.7l.1-.65.37-.65c.3-.52.72-.97 1.21-1.31l.57-.39.74-.18c.31-.08.63-.12.94-.12.32 0 .63.04.95.12l.68.16.61.42c.5.34.91.78 1.21 1.31l.38.65.1.65c.04.22.07.47.07.69v1zm-6 2h4v2h-4zm0-4h4v2h-4z"
+            ></path>
+          </svg>
+        </div>
+        <div style="flex: 1"></div>
+        <div class="rail-tab" title="Experimental">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M13,11.33L18,18H6l5-6.67V6h2 M15.96,4H8.04C7.62,4,7.39,4.48,7.65,4.81L9,6.5v4.17L3.2,18.4C2.71,19.06,3.18,20,4,20h16 c0.82,0,1.29-0.94,0.8-1.6L15,10.67V6.5l1.35-1.69C16.61,4.48,16.38,4,15.96,4L15.96,4z"
+            ></path>
+          </svg>
+        </div>
+        <div class="rail-tab" title="Docs">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"
+            ></path>
+          </svg>
+        </div>
+        <div
+          class="rail-tab"
+          :class="{ 'active': timelineOpen }"
+          title="Timeline"
+          @click="timelineOpen = !timelineOpen"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M4 6.47L5.76 10H20v8H4V6.47M22 4h-4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4z"
+            ></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Viewport Area -->
+      <div class="viewport-area">
+        <!-- Floating Expand Buttons -->
+        <div
+          class="floating-expand-btn expand-right"
+          x-show="!sidebarOpen"
+          @click="sidebarOpen = true"
+        >
+          <span>▶</span>
+        </div>
+        <div
+          class="floating-expand-btn expand-left"
+          x-show="!propertiesOpen"
+          @click="propertiesOpen = true"
+        >
+          <span>◀</span>
+        </div>
+
+        <!-- Side Pane -->
+        <div
+          class="side-pane"
+          x-show="sidebarOpen"
+          :style="`width: var(--sidebar-width)`"
+          id="side-pane-container"
+        >
+          <div class="resizer-v right" id="resizer-sidebar"></div>
+          <div class="pane-header">
+            <span
+              x-text="activeSideTab === 'hierarchy' ? 'Hierarchy' : 'Video Settings'"
+            ></span>
+            <div class="side-collapse-btn" @click="sidebarOpen = false">
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                style="width: 16px; height: 16px"
+              >
+                <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+              </svg>
+            </div>
+          </div>
+          <div class="pane-search" x-show="activeSideTab === 'hierarchy'">
+            <input type="text" placeholder="Search" />
+          </div>
+          <div class="pane-content" id="left-sidebar"></div>
+        </div>
+
+        <!-- Main Viewport -->
+        <div
+          class="main-viewport"
+          style="position: relative"
+          @mouseenter="viewport.isOver = true"
+          @mouseleave="viewport.isOver = false"
+        >
+          <!-- Floating Coordinates Label -->
+          <template x-if="viewport.copyCoords">
+            <div
+              x-show="viewport.isOver"
+              :style="`position: fixed; left: ${viewport.mouseX_screen + 15}px; top: ${viewport.mouseY_screen + 15}px; pointer-events: none; background: rgba(0,0,0,0.9); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-family: var(--font-family-mono); z-index: 1000; border: 1px solid var(--theme); box-shadow: 0 4px 15px rgba(0,0,0,0.6);`"
+              x-text="`${Math.round(viewport.mouseX)}, ${Math.round(viewport.mouseY)}`"
+              x-cloak
+            ></div>
+          </template>
+
+          <div
+            class="canvas-wrapper"
+            :style="`transform: translate(calc(-50% + ${viewport.x}px), calc(-50% + ${viewport.y}px)) scale(${viewport.scale})`"
+          >
+            <canvas id="beast-canvas" width="1920" height="1080"></canvas>
+          </div>
+
+          <!-- Viewport HUD (Mini Scale) -->
+          <div class="viewport-hud">
+            <!-- Zoom Menu Dropdown -->
+            <div
+              class="hud-item dropdown-trigger"
+              style="position: relative"
+              x-data="{ open: false }"
+              @click.away="open = false"
+            >
+              <span
+                @click="open = !open"
+                x-text="`Custom (${Math.round(viewport.scale * 100)}%) ▼`"
+                title="Zoom Levels"
+                style="cursor: pointer"
+              ></span>
+              <div
+                class="hud-dropdown"
+                x-show="open"
+                x-cloak
+                style="
+                  position: absolute;
+                  top: 100%;
+                  left: 0;
+                  background: var(--background-color-dark);
+                  border: 1px solid #333;
+                  border-radius: 4px;
+                  padding: 4px;
+                  min-width: 90px;
+                  z-index: 2000;
+                  margin-top: 4px;
+                  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+                "
+              >
+                <div class="dropdown-item" @click="setZoom(0.25); open = false">
+                  25%
+                </div>
+                <div class="dropdown-item" @click="setZoom(0.35); open = false">
+                  35%
+                </div>
+                <div class="dropdown-item" @click="setZoom(0.50); open = false">
+                  50%
+                </div>
+                <div class="dropdown-item" @click="setZoom(1.00); open = false">
+                  100%
+                </div>
+                <div class="dropdown-item" @click="setZoom(2.00); open = false">
+                  200%
+                </div>
+                <div style="height: 1px; background: #333; margin: 4px 0"></div>
+                <div
+                  class="dropdown-item"
+                  @click="recenterView(); open = false"
+                >
+                  Fit View
+                </div>
+              </div>
+            </div>
+
+            <div style="width: 1px; background: #333; margin: 4px 0"></div>
+
+            <!-- Recenter -->
+            <div class="hud-item" title="Recenter View" @click="recenterView">
+              <svg viewBox="0 0 16 16" fill="currentColor">
+                <path
+                  d="M4.126,7c0.362,-1.405 1.469,-2.512 2.874,-2.874l0,-2.126l2,0l0,2.126c1.405,0.362 2.512,1.469 2.874,2.874l2.126,0l0,2l-2.126,0c-0.362,1.405 -1.469,2.512 -2.874,2.874l0,2.126l-2,0l-0,-2.126c-1.405,-0.362 -2.512,-1.469 -2.874,-2.874l-2.126,0l0,-2l2.126,0Zm3.874,-1c-1.104,0 -2,0.896 -2,2c0,1.104 0.896,2 2,2c1.104,0 2,-0.896 2,-2c0,-1.104 -0.896,-2 -2,-2Z"
+                ></path>
+              </svg>
+            </div>
+
+            <div style="width: 1px; background: #333; margin: 4px 0"></div>
+
+            <!-- Grid Toggle (Placeholder) -->
+            <div
+              class="hud-item"
+              title="Toggle Grid [G]"
+              @click="alert('Grid Toggle logic to be implemented')"
+            >
+              <svg viewBox="0 0 16 16" fill="currentColor">
+                <path
+                  d="M14,3l0,10c-0,0.552 -0.448,1 -1,1l-10,0c-0.552,-0 -1,-0.448 -1,-1l0,-10c-0,-0.552 0.448,-1 1,-1l10,0c0.552,-0 1,0.448 1,1Zm-10,6l-0,3l3,0l-0,-3l-3,-0Zm5,3l3,0l0,-3l-3,0l-0,3Zm3,-5l0,-3l-3,-0l-0,3l3,0Zm-5,-3l-3,-0l-0,3l3,0l-0,-3Z"
+                ></path>
+              </svg>
+            </div>
+
+            <div style="width: 1px; background: #333; margin: 4px 0"></div>
+
+            <!-- Color Picker (Placeholder) -->
+            <div
+              class="hud-item"
+              title="Pick Color from Screen [I]"
+              @click="alert('Color Picker logic to be implemented')"
+            >
+              <svg viewBox="0 0 16 16" fill="currentColor">
+                <path
+                  d="M6.954,4.818l-1.414,-1.414l1.414,-1.414l1.414,1.414l2.121,-2.122c0.188,-0.187 0.442,-0.292 0.707,-0.292c0.266,-0 0.52,0.105 0.708,0.292l2.828,2.829c0.188,0.187 0.293,0.442 0.293,0.707c-0,0.265 -0.105,0.52 -0.293,0.707l-2.121,2.121l1.414,1.415l-1.414,1.414l-1.415,-1.414l-4.949,4.949l-4.247,-0.004l0.004,-4.238l4.95,-4.95Zm1.414,1.414l-4.243,4.243l1.415,1.414l4.242,-4.243l-1.414,-1.414Z"
+                ></path>
+              </svg>
+            </div>
+
+            <div style="width: 1px; background: #333; margin: 4px 0"></div>
+
+            <!-- Coord Toggle -->
+            <div
+              class="hud-item"
+              @click="viewport.copyCoords = !viewport.copyCoords"
+              :class="{ 'active': viewport.copyCoords }"
+              title="Toggle Mouse Coordinates & Copy Mode"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                style="width: 12px; height: 12px"
+              >
+                <path
+                  d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"
+                />
+              </svg>
+              Coord
+            </div>
+          </div>
+        </div>
+
+        <!-- Properties Pane -->
+        <div
+          class="properties-pane"
+          x-show="propertiesOpen"
+          :style="`width: var(--properties-width)`"
+          id="properties-pane-container"
+        >
+          <div class="resizer-v left" id="resizer-properties"></div>
+          <div class="pane-header">
+            <span>Properties</span>
+            <div class="side-collapse-btn" @click="propertiesOpen = false">
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                style="width: 16px; height: 16px"
+              >
+                <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z" />
+              </svg>
+            </div>
+          </div>
+          <div class="pane-content" id="right-sidebar"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer
+        :style="`height: ${timelineOpen ? 'var(--timeline-height)' : '32px'}`"
+        id="footer-container"
+      >
+        <div
+          class="resizer-h"
+          id="resizer-timeline"
+          x-show="timelineOpen"
+        ></div>
+
+        <!-- Toolbar: Always Visible -->
+        <div class="timeline-toolbar">
+          <div class="time-info">
+            <code>
+              <span
+                x-text="Math.floor(currentFrame / fps).toString().padStart(2, '0')"
+              ></span
+              >:
+              <span
+                x-text="Math.floor((currentFrame % fps) / (fps/60)).toString().padStart(2, '0')"
+              ></span
+              >:
+              <span
+                x-text="Math.floor(currentFrame % (fps/60)).toString().padStart(2, '0')"
+              ></span>
+            </code>
+            <span class="frame-count"
+              >[<span x-text="currentFrame"></span>]</span
+            >
+          </div>
+
+          <div class="playback-controls">
+            <button class="btn-icon" title="Start" @click="currentFrame = 0">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path>
+              </svg>
+            </button>
+            <button
+              class="btn-icon"
+              title="Previous frame"
+              @click="currentFrame = Math.max(0, currentFrame - 1)"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"></path>
+              </svg>
+            </button>
+            <button
+              class="btn-icon"
+              title="Play"
+              @click="togglePlayback"
+              :class="{ 'active': playing }"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path x-show="!playing" d="M8 5v14l11-7z"></path>
+                <path
+                  x-show="playing"
+                  d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"
+                ></path>
+              </svg>
+            </button>
+            <button
+              class="btn-icon"
+              title="Next frame"
+              @click="currentFrame = Math.min(totalFrames, currentFrame + 1)"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"></path>
+              </svg>
+            </button>
+            <button
+              class="btn-icon"
+              title="End"
+              @click="currentFrame = totalFrames"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px">
+            <div
+              style="color: #fff4; font-size: 11px"
+              x-text="`${fps} FPS`"
+            ></div>
+            <button
+              class="btn-icon"
+              title="Zoom In"
+              @click="timelineZoom = Math.min(100, timelineZoom * 1.2)"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+              </svg>
+            </button>
+            <button
+              class="btn-icon"
+              title="Zoom Out"
+              @click="timelineZoom = Math.max(1, timelineZoom * 0.8)"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 13H5v-2h14v2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Area -->
+        <div
+          class="timeline-canvas-area"
+          id="timeline-canvas-container"
+          x-show="timelineOpen"
+          style="flex: 1; position: relative"
+        >
+          <canvas id="timeline-canvas"></canvas>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

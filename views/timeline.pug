@@ -1,0 +1,82 @@
+footer(
+  :style="`height: ${timelineOpen ? 'var(--timeline-height)' : '32px'}`"
+  id="footer-container"
+)
+  .resizer-h#resizer-timeline(x-show="timelineOpen")
+
+  // Toolbar: Always Visible
+  .timeline-toolbar
+    .time-info
+      code
+        span(x-text="Math.floor(currentFrame / fps).toString().padStart(2, '0')")
+        | :
+        span(x-text="Math.floor((currentFrame % fps) / (fps/60)).toString().padStart(2, '0')")
+        | :
+        span(x-text="Math.floor(currentFrame % (fps/60)).toString().padStart(2, '0')")
+      span.frame-count
+        | [
+        span(x-text="currentFrame")
+        | ]
+
+    .playback-controls
+      // Start
+      button.btn-icon(title="Start" @click="currentFrame = 0")
+        svg(viewBox="0 0 24 24" fill="currentColor")
+          path(d="M6 6h2v12H6zm3.5 6l8.5 6V6z")
+      
+      // Previous frame
+      button.btn-icon(
+        title="Previous frame" 
+        @click="currentFrame = Math.max(0, currentFrame - 1)"
+      )
+        svg(viewBox="0 0 24 24" fill="currentColor")
+          path(d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z")
+      
+      // Play / Pause
+      button.btn-icon(
+        title="Play" 
+        @click="togglePlayback" 
+        :class="{ 'active': playing }"
+      )
+        svg(viewBox="0 0 24 24" fill="currentColor")
+          path(x-show="!playing" d="M8 5v14l11-7z")
+          path(x-show="playing" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z")
+      
+      // Next frame
+      button.btn-icon(
+        title="Next frame" 
+        @click="currentFrame = Math.min(totalFrames, currentFrame + 1)"
+      )
+        svg(viewBox="0 0 24 24" fill="currentColor")
+          path(d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z")
+      
+      // End
+      button.btn-icon(title="End" @click="currentFrame = totalFrames")
+        svg(viewBox="0 0 24 24" fill="currentColor")
+          path(d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z")
+
+    div(style="display: flex; align-items: center; gap: 8px")
+      div(
+        style="color: #fff4; font-size: 11px" 
+        x-text="`${fps} FPS`"
+      )
+      button.btn-icon(
+        title="Zoom In" 
+        @click="timelineZoom = Math.min(500, timelineZoom * 1.2)"
+      )
+        svg(viewBox="0 0 24 24" fill="currentColor")
+          path(d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
+      button.btn-icon(
+        title="Zoom Out" 
+        @click="timelineZoom = Math.max(0.1, timelineZoom * 0.8)"
+      )
+        svg(viewBox="0 0 24 24" fill="currentColor")
+          path(d="M19 13H5v-2h14v2z")
+
+  // Timeline Track Canvas Area (Full width)
+  .timeline-canvas-area(
+    id="timeline-canvas-container"
+    x-show="timelineOpen"
+    style="flex: 1; position: relative"
+  )
+    canvas#timeline-canvas

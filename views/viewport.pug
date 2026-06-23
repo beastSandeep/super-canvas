@@ -1,0 +1,148 @@
+.viewport-area
+  // Left: Settings Panel
+  .settings-pane(
+    x-show="settingsOpen"
+    :style="`width: var(--settings-width, 320px)`"
+    id="settings-pane-container"
+  )
+    .resizer-v.right#resizer-settings
+    .pane-header(style="display: flex; padding: 0 16px; border-bottom: 1px solid #222; align-items: center; height: 40px;")
+      div(style="font-size: 11px; font-weight: bold; font-family: var(--font-family-mono); color: var(--theme);") Video & Project Settings
+      div(style="flex: 1")
+      .side-collapse-btn(@click="settingsOpen = false")
+        svg(viewBox="0 0 24 24" fill="currentColor" style="width: 16px; height: 16px")
+          path(d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z")
+    .pane-content#settings-sidebar(style="padding: 16px; height: calc(100% - 40px); overflow-y: auto;")
+
+  // Floating Expand Button for Left Settings Panel
+  .floating-expand-btn.expand-right(
+    x-show="!settingsOpen"
+    @click="settingsOpen = true"
+    style="left: 0"
+  )
+    span ▶
+
+  // Main Viewport
+  .main-viewport(
+    style="position: relative"
+    @mouseenter="viewport.isOver = true"
+    @mouseleave="viewport.isOver = false"
+  )
+    // Floating Compile Error Overlay
+    .compile-error-card(
+      x-show="compileError"
+      x-cloak
+      style="position: absolute; top: 20px; right: 20px; background: rgba(30, 10, 10, 0.95); border: 1px solid #ff4b4b; border-radius: 6px; padding: 12px 16px; color: #ff8888; font-family: var(--font-family-mono); font-size: 11px; z-index: 3000; max-width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); line-height: 1.6; pointer-events: auto; text-align: left;"
+    )
+      div(style="font-weight: bold; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; color: #ff4b4b;")
+        span(style="font-size: 14px;") ⚠
+        span Compilation Error
+      div(x-text="compileError" style="white-space: pre-wrap; font-size: 10px; max-height: 200px; overflow-y: auto;")
+    // Floating Coordinates Label
+    template(x-if="viewport.copyCoords")
+      .coordinate-tooltip(
+        x-show="viewport.isOver"
+        :style="`position: fixed; left: ${viewport.mouseX_screen + 15}px; top: ${viewport.mouseY_screen + 15}px; pointer-events: none; background: rgba(0,0,0,0.9); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-family: var(--font-family-mono); z-index: 1000; border: 1px solid var(--theme); box-shadow: 0 4px 15px rgba(0,0,0,0.6);`"
+        x-text="`${Math.round(viewport.mouseX)}, ${Math.round(viewport.mouseY)}`"
+        x-cloak
+      )
+
+    // Canvas Wrapper
+    .canvas-wrapper(
+      :style="`transform: translate(calc(-50% + ${viewport.x}px), calc(-50% + ${viewport.y}px)) scale(${viewport.scale})`"
+    )
+      canvas#beast-canvas(width="1920" height="1080")
+
+    // Viewport HUD (Mini Scale dropdown and controls)
+    .viewport-hud
+      // Zoom Level Menu
+      .hud-item.dropdown-trigger(
+        style="position: relative"
+        x-data="{ open: false }"
+        @click.away="open = false"
+      )
+        span(
+          @click="open = !open"
+          x-text="`Custom (${Math.round(viewport.scale * 100)}%) ▼`"
+          title="Zoom Levels"
+          style="cursor: pointer"
+        )
+        .hud-dropdown(
+          x-show="open"
+          x-cloak
+          style="position: absolute; top: 100%; left: 0; background: var(--background-color-dark); border: 1px solid #333; border-radius: 4px; padding: 4px; min-width: 90px; z-index: 2000; margin-top: 4px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);"
+        )
+          .dropdown-item(@click="setZoom(0.25); open = false") 25%
+          .dropdown-item(@click="setZoom(0.35); open = false") 35%
+          .dropdown-item(@click="setZoom(0.50); open = false") 50%
+          .dropdown-item(@click="setZoom(1.00); open = false") 100%
+          .dropdown-item(@click="setZoom(2.00); open = false") 200%
+          div(style="height: 1px; background: #333; margin: 4px 0")
+          .dropdown-item(@click="recenterView(); open = false") Fit View
+
+      div(style="width: 1px; background: #333; margin: 4px 0")
+
+      // Recenter Button
+      .hud-item(title="Recenter View" @click="recenterView")
+        svg(viewBox="0 0 16 16" fill="currentColor")
+          path(d="M4.126,7c0.362,-1.405 1.469,-2.512 2.874,-2.874l0,-2.126l2,0l0,2.126c1.405,0.362 2.512,1.469 2.874,2.874l2.126,0l0,2l-2.126,0c-0.362,1.405 -1.469,2.512 -2.874,2.874l0,2.126l-2,0l-0,-2.126c-1.405,-0.362 -2.512,-1.469 -2.874,-2.874l-2.126,0l0,-2l2.126,0Zm3.874,-1c-1.104,0 -2,0.896 -2,2c0,1.104 0.896,2 2,2c1.104,0 2,-0.896 2,-2c0,-1.104 -0.896,-2 -2,-2Z")
+
+      div(style="width: 1px; background: #333; margin: 4px 0")
+
+      // Grid Toggle
+      .hud-item(
+        title="Toggle Grid [G]"
+        @click="gridActive = !gridActive; refreshSidePane();"
+        :class="{ 'active': gridActive }"
+      )
+        svg(viewBox="0 0 16 16" fill="currentColor")
+          path(d="M14,3l0,10c-0,0.552 -0.448,1 -1,1l-10,0c-0.552,-0 -1,-0.448 -1,-1l0,-10c-0,-0.552 0.448,-1 1,-1l10,0c0.552,-0 1,0.448 1,1Zm-10,6l-0,3l3,0l-0,-3l-3,-0Zm5,3l3,0l0,-3l-3,0l-0,3Zm3,-5l0,-3l-3,-0l-0,3l3,0Zm-5,-3l-3,-0l-0,3l3,0l-0,-3Z")
+
+      div(style="width: 1px; background: #333; margin: 4px 0")
+
+      // Post-Processing Shader FX Toggle
+      .hud-item(
+        title="Toggle Global Post-Processing Shaders"
+        @click="postProcessingActive = !postProcessingActive; refreshSidePane();"
+        :class="{ 'active': postProcessingActive }"
+      )
+        svg(viewBox="0 0 24 24" fill="currentColor" style="width:12px; height:12px;")
+          path(d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2zm0 2c1.82 0 3.53.6 4.93 1.63L5.63 16.93C4.6 15.53 4 13.82 4 12c0-4.42 3.58-8 8-8zm0 16c-1.82 0-3.53-.6-4.93-1.63l11.3-11.3c1.03 1.4 1.63 3.11 1.63 4.93 0 4.42-3.58 8-8 8z")
+        span Post-FX
+
+      div(style="width: 1px; background: #333; margin: 4px 0")
+
+      // Coordinate Display toggle
+      .hud-item(
+        @click="viewport.copyCoords = !viewport.copyCoords"
+        :class="{ 'active': viewport.copyCoords }"
+        title="Toggle Mouse Coordinates & Copy Mode"
+      )
+        svg(viewBox="0 0 24 24" fill="currentColor" style="width: 12px; height: 12px")
+          path(d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z")
+        span Coord
+
+  // Floating Expand Button for Right Inspector Panel
+  .floating-expand-btn.expand-left(
+    x-show="!propertiesOpen"
+    @click="propertiesOpen = true"
+    style="right: 0"
+  )
+    span ◀
+
+  // Right: Properties / Inspector Pane
+  .properties-pane(
+    x-show="propertiesOpen"
+    :style="`width: var(--properties-width, 320px)`"
+    id="properties-pane-container"
+  )
+    .resizer-v.left#resizer-properties
+    .pane-header(style="display: flex; padding: 0 16px; border-bottom: 1px solid #222; align-items: center; height: 40px;")
+      div(style="font-size: 11px; font-weight: bold; font-family: var(--font-family-mono); color: var(--theme);") Scene Inspector
+      div(style="flex: 1")
+      .side-collapse-btn(@click="propertiesOpen = false")
+        svg(viewBox="0 0 24 24" fill="currentColor" style="width: 16px; height: 16px")
+          path(d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z")
+    .pane-content(style="height: calc(100% - 40px); display: flex; flex-direction: column;")
+      div(style="padding: 12px; font-size: 10px; opacity: 0.5; text-transform: uppercase; font-weight: bold; letter-spacing: 0.08em; border-bottom: 1px solid #1c1c1c;") Nodes Instantiated
+      .pane-content#right-sidebar(style="padding: 8px; flex: 1; overflow-y: auto;")
